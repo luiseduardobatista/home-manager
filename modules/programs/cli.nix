@@ -44,6 +44,7 @@
       gh
       codex
       glow
+      poppler-utils
     ]
     ++ [
       pkgs.rtk

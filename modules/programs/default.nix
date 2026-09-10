@@ -27,5 +27,6 @@
     zsh = ./zsh.nix;
     starship = ./starship.nix;
     fonts = ./fonts.nix;
+    gui = ./gui.nix;
   };
 }

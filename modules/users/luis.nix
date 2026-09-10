@@ -12,6 +12,7 @@
       gnome
       niri
       fonts
+      gui
       onepassword
       alacritty
       cli
