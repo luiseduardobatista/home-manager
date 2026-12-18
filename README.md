@@ -86,6 +86,11 @@ O provider `nix-flatpak` e os módulos de `noctalia` e `pi` são importados nos 
    sudo nixos-rebuild switch --flake ~/nix#laptop
    ```
 
+### OpenChamber no laptop
+
+O laptop também pode atuar como servidor pessoal de escrita criativa. Consulte o
+[guia de instalação, acesso remoto e backups](docs/openchamber.md).
+
 ### Standalone (Linux genérico)
 
 ```bash

@@ -32,6 +32,7 @@
       url = "github:noctalia-dev/noctalia-shell";
     };
     pi.url = "github:lukasl-dev/pi.nix";
+    openchamber.url = "github:openchamber/openchamber/108da388bc03bb59435640f6dc15cc22b100bb1e";
     zesh = {
       url = "github:roberte777/zesh";
     };

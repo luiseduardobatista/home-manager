@@ -7,6 +7,7 @@
     imports = with config.flake.modules.nixos; [
       desktop
       docker
+      openchamber
       ./hardware-configuration.nix
     ];
 
