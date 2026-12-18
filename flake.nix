@@ -7,6 +7,7 @@
       "https://pi.cachix.org"
       "https://noctalia.cachix.org"
       "https://luiseduardobatista.cachix.org"
+      "https://codex-desktop-linux.cachix.org"
     ];
     extra-trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
@@ -14,6 +15,7 @@
       "pi.cachix.org-1:lGeoGJaZ5ZDabuRzkcD5EBTNnDM4HJ1vqeOxlWk1Flk="
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       "luiseduardobatista.cachix.org-1:n72Rp2wotqSy5rQ0un3RnBbWiptb9zVfGAqU8f1xqL0="
+      "codex-desktop-linux.cachix.org-1:nX/xy6AdK9hQE24A8ALGjkCKj2ObFmcnemiL5Cid4nk="
     ];
   };
   inputs = {
@@ -32,7 +34,6 @@
       url = "github:noctalia-dev/noctalia-shell";
     };
     pi.url = "github:lukasl-dev/pi.nix";
-    openchamber.url = "github:openchamber/openchamber/108da388bc03bb59435640f6dc15cc22b100bb1e";
     zesh = {
       url = "github:roberte777/zesh";
     };
@@ -41,10 +42,11 @@
     whisper = {
       url = "github:luiseduardobatista/whisperrs";
     };
-    revdiff = {
-      url = "github:umputun/revdiff";
+    codex-desktop-linux = {
+      url = "github:ilysenko/codex-desktop-linux";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    openchamber.url = "github:openchamber/openchamber/v2.10.2";
   };
   outputs = inputs @ {flake-parts, ...}: let
     inherit (import ./caches.nix) substituters trustedPublicKeys;
@@ -67,6 +69,19 @@
         pkgs-unstable = import inputs.nixpkgs-unstable {
           localSystem = {inherit system;};
           config.allowUnfree = true;
+          overlays = [
+            # TODO: remover quando o go-mockery 3.8.1+ chegar ao nixos-unstable
+            # (NixOS/nixpkgs#572848 / #573101). O sesh do unstable compila com Go
+            # 1.27.2 e recompila o go-mockery com o mesmo Go; o mockery 3.8.0 usa
+            # x/tools v0.49, que não lê export data V5 do Go 1.27.2. Mantendo o par
+            # em Go 1.26.8 o formato fica consistente.
+            (_final: prev: {
+              sesh = prev.sesh.override {
+                buildGo127Module = prev.buildGo126Module;
+                go-mockery = prev.go-mockery;
+              };
+            })
+          ];
         };
         sharedArgs = {
           inherit

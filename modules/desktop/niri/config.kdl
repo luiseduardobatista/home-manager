@@ -304,6 +304,14 @@ window-rule {
     match app-id="dev.zed.Zed" title="Settings"
     open-floating true
 }
+// If Handy uses a regular window instead of layer-shell, keep focus on the paste target.
+window-rule {
+    match app-id=r#"^(Handy|com\.pais\.handy)$"# title="^Recording$"
+    open-floating true
+    open-focused false
+    focus-ring { off; }
+    shadow { off; }
+}
 // window-rule {
 //     match app-id="^jetbrains-.*$" title="^$"
 //     match app-id="^jetbrains-.*$" title="Settings"
@@ -359,8 +367,11 @@ binds {
     Mod+D hotkey-overlay-title="Launcher (Noctalia / Fuzzel Fallback)" {
         spawn-sh "noctalia msg panel-toggle launcher || fuzzel"
     }
-    Mod+S hotkey-overlay-title="Dictation (whisper)" {
-        spawn-sh "whisper toggle"
+    // Mod+S hotkey-overlay-title="Dictation (whisper)" {
+    //     spawn-sh "whisper toggle"
+    // }
+    Mod+S repeat=false hotkey-overlay-title="Toggle dictation (Handy)" {
+        spawn "handy" "--toggle-transcription"
     }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" {
         spawn "swaylock"
@@ -735,7 +746,7 @@ binds {
     Mod+Ctrl+F {
         expand-column-to-available-width
     }
-    Mod+C {
+    Mod+Shift+C {
         center-column
     }
     // Center all fully visible columns on screen.
@@ -852,6 +863,7 @@ environment {
     NIXOS_OZONE_WL "1"
 }
 spawn-at-startup "noctalia"
+spawn-at-startup "handy" "--start-hidden"
 spawn-at-startup "/run/current-system/sw/libexec/policykit-1-pantheon/io.elementary.desktop.agent-polkit"
 // spawn-at-startup "gnome-keyring-daemon" "--start" "--components=secrets"
 spawn-at-startup "dbus-update-activation-environment --systemd NIRI_SOCKET WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
