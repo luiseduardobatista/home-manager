@@ -8,6 +8,7 @@
     flameshot = ./flameshot.nix;
     foot = ./foot.nix;
     ghostty = ./ghostty.nix;
+    handy = ./handy.nix;
     git = ./git.nix;
     kitty = ./kitty.nix;
     mise = ./mise.nix;

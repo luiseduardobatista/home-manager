@@ -21,6 +21,7 @@
       flameshot
       foot
       ghostty
+      handy
       git
       kitty
       mise
