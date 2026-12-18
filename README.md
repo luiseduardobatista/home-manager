@@ -89,7 +89,7 @@ O provider `nix-flatpak` e os módulos de `noctalia` e `pi` são importados nos 
 ### OpenChamber no laptop
 
 O laptop também pode atuar como servidor pessoal de escrita criativa. Consulte o
-[guia de instalação, acesso remoto e backups](docs/openchamber.md).
+[guia de instalação e acesso remoto](docs/openchamber.md).
 
 ### Standalone (Linux genérico)
 
