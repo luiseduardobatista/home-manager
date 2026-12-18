@@ -4,7 +4,9 @@
       xwayland-satellite
       pantheon.pantheon-agent-polkit
     ];
+    hardware.uinput.enable = true;
     programs.niri.enable = true;
+    programs.ydotool.enable = true;
     security.polkit.enable = true;
   };
 

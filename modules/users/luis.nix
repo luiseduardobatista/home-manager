@@ -16,6 +16,7 @@
       onepassword
       alacritty
       cli
+      codex-desktop
       zoxide
       flameshot
       foot
@@ -24,6 +25,7 @@
       kitty
       mise
       neovim
+      npm
       ssh
       tmux
       wezterm
@@ -35,7 +37,7 @@
       noctalia
       zed
       opencode
-      revdiff
+      openchamber
       pi
       fish
       zsh

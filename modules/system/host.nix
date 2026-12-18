@@ -16,6 +16,7 @@
         "wheel"
         "video"
         "input"
+        "ydotool"
       ];
       packages = with pkgs; [
         #  thunderbird

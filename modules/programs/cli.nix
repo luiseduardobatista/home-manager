@@ -45,6 +45,8 @@
       codex
       glow
       poppler-utils
+      claude-code
+      oci-cli
     ]
     ++ [
       pkgs.rtk

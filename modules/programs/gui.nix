@@ -1,11 +1,3 @@
-{
-  pkgs-unstable,
-  inputs,
-  pkgs,
-  ...
-}: {
-  home.packages = with pkgs-unstable;
-    [
-      marktext
-    ];
+{pkgs-unstable, ...}: {
+  home.packages = [pkgs-unstable.marktext];
 }
