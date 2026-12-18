@@ -1,20 +1,11 @@
 {inputs, ...}: {
-  flake.modules.nixos.openchamber = {pkgs, ...}: let
-    user = "openchamber";
-    home = "/var/lib/openchamber";
+  flake.modules.nixos.openchamber = {config, lib, pkgs, ...}: let
+    user = "luisb";
+    home = config.users.users.${user}.home;
+    state = "/var/lib/openchamber";
     secrets = "/etc/openchamber";
   in {
     imports = [inputs.openchamber.nixosModules.openchamber];
-
-    users.groups.${user} = {};
-    users.users.${user} = {
-      isSystemUser = true;
-      group = user;
-      inherit home;
-      createHome = true;
-      homeMode = "0700";
-      shell = pkgs.bashInteractive;
-    };
 
     services.openchamber = {
       enable = true;
@@ -25,7 +16,6 @@
     };
 
     systemd.tmpfiles.rules = [
-      "d ${home}/workspaces 0700 ${user} ${user} -"
       # The upstream policy reader must be able to traverse /etc/openchamber.
       # The credentials themselves remain readable only by root.
       "d ${secrets} 0711 root root -"
@@ -40,14 +30,27 @@
         "${secrets}/ui-password"
         "${secrets}/plugin-key"
       ];
+      # Keep the existing server profile and OpenCode session database in place.
+      # The upstream module sets HOME to the real home of the named user.
+      preStart = ''
+        mkdir -p ${state}/workspaces
+      '';
       environment = {
+        OPENCHAMBER_DATA_DIR = "${state}/.config/openchamber";
+        OPENCODE_CONFIG_DIR = lib.mkForce "${state}/.config/opencode";
+        XDG_DATA_HOME = "${state}/.local/share";
+        XDG_STATE_HOME = "${state}/.local/state";
+        XDG_CACHE_HOME = "${state}/.cache";
+        SSH_AUTH_SOCK = "${home}/.1password/agent.sock";
         SHELL = "${pkgs.bashInteractive}/bin/bash";
         OPENCHAMBER_UI_PASSWORD_FILE = "%d/ui-password";
         OPENCHAMBER_PLUGIN_KEY_FILE = "%d/plugin-key";
       };
       serviceConfig = {
         UMask = "0077";
-        ProtectHome = true;
+        # systemd adopts the existing directory for the new user at startup.
+        StateDirectory = "openchamber";
+        StateDirectoryMode = "0700";
         # Use the upstream file-based authentication directly, without
         # putting the password itself into the service environment.
         LoadCredential = [

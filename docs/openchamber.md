@@ -36,14 +36,44 @@ arquivos de credenciais são privados de root (0600); o systemd usa
 `LoadCredential` para entregar ambos somente ao serviço.
 A senha da UI pode ser consultada com `sudo cat /etc/openchamber/ui-password`.
 
-O serviço roda com o usuário dedicado `openchamber` (sem senha de login nem
-grupos de administração), cujo HOME é `/var/lib/openchamber`. Isso mantém as
-sessões, configurações, autenticações e obras separadas do ambiente pessoal
-`luisb`. Não é uma sandbox completa: os agentes podem executar comandos e
-acessar arquivos permitidos a esse usuário. Os diretórios /home e /root são
-protegidos pelo systemd. Não conceda acesso ao Docker nem
-ao sudo a ele. O OpenChamber escreve seus próprios dados e credenciais no HOME,
-fora da Nix Store. Não sincronize esse HOME em um repositório público.
+O serviço roda como o usuário existente `luisb`, com acesso à sua HOME real,
+ao Git e ao SSH. O estado próprio do servidor e do OpenCode permanece em
+`/var/lib/openchamber` (configurações, sessões, autenticações do OpenCode e
+obras). O serviço não sobrescreve o perfil desktop nem exige copiar os bancos
+de dados para a HOME. A configuração editável do OpenCode do servidor também
+permanece nesse diretório, separada da configuração declarativa do Home Manager.
+
+Como os agentes podem executar comandos com as permissões de `luisb`, eles
+podem acessar arquivos pessoais e profissionais. Não exponha a interface
+diretamente à internet e não desabilite a autenticação.
+
+### Atualização da instalação anterior
+
+Finalize tarefas em execução, atualize o checkout e, depois de um build
+bem-sucedido, pare o serviço antigo antes de aplicar a configuração:
+
+```sh
+cd ~/nix
+git pull --ff-only
+sudo nixos-rebuild build --flake .#laptop
+sudo systemctl stop openchamber.service
+sudo nixos-rebuild switch --flake .#laptop
+sudo systemctl start openchamber.service
+systemctl status openchamber.service
+```
+
+O systemd usa `StateDirectory=openchamber` para assumir a propriedade do
+diretório existente e seu conteúdo em nome de `luisb`, sem mover ou apagar
+os arquivos. Não regenere as credenciais da UI ou a chave de plugins.
+Os caminhos absolutos das obras existentes continuam válidos.
+
+Confira as sessões, arquivos, configurações e contas conectadas antes de
+retomar o trabalho. Credenciais de ferramentas externas específicas da HOME
+antiga (por exemplo, Claude Code) continuam no diretório anterior, mas podem
+exigir nova autenticação no contexto da HOME real. Não copie arquivos de
+credenciais sobre os da sua HOME nem exclua o estado antigo.
+Para voltar à configuração anterior, pare o serviço e reponha a propriedade
+de `/var/lib/openchamber` ao usuário antigo antes de iniciar aquela geração.
 
 ## Acesso e provedores
 
@@ -67,6 +97,22 @@ ssh -N -L 3000:127.0.0.1:3000 luisb@laptop
 Acesse localhost:3000 no desktop. Substitua o hostname pelo endereço do notebook
 se necessário. Não exponha a porta 3000 no roteador.
 
+### Agente SSH do 1Password
+
+O serviço usa `SSH_AUTH_SOCK` apontando para
+`~/.1password/agent.sock` da HOME de `luisb`. O Git e o SSH também leem
+as configurações pessoais. Para testar, com sua sessão gráfica e o 1Password
+em execução, rode:
+
+```sh
+SSH_AUTH_SOCK="$HOME/.1password/agent.sock" ssh-add -l
+```
+
+Teste um clone/fetch dentro do OpenChamber com o transporte SSH do sistema.
+O 1Password pode solicitar aprovação gráfica; o serviço sobe sem sessão
+gráfica, mas o uso de chaves depende da disponibilidade do agente.
+Não é necessário alterar permissões da HOME nem do socket.
+
 O pacote Nix inclui o OpenCode, mas a integração com a assinatura Claude pode
 exigir instalar/autenticar o Claude Code pela interface. Essa instalação e as
 autenticações não foram verificadas em runtime no NixOS; não presuma que as
@@ -80,14 +126,14 @@ Importe a estrutura original de cada obra para o diretório
 uma obra exportada:
 
 ```sh
-sudo cp -a ./tudo-o-que-veio-depois /var/lib/openchamber/workspaces/
-sudo chown -R openchamber:openchamber /var/lib/openchamber/workspaces/tudo-o-que-veio-depois
+cp -a ./tudo-o-que-veio-depois /var/lib/openchamber/workspaces/
 ```
 
+Também pode adicionar diretamente projetos existentes na sua HOME.
 Adicione o caminho absoluto no OpenChamber. Mantenha skills, instruções e
 subagentes nos formatos que o OpenCode reconhece. Não é necessário alterar
 o formato dos capítulos; importar arquivos não importa automaticamente
-conversas antigas do Claude Web. Não rode outra instância sobre esse HOME.
+conversas antigas do Claude Web. Não rode outra instância usando o mesmo diretório de estado.
 
 ## Energia
 
