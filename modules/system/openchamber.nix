@@ -38,9 +38,12 @@
       environment = {
         OPENCHAMBER_DATA_DIR = "${state}/.config/openchamber";
         OPENCODE_CONFIG_DIR = lib.mkForce "${state}/.config/opencode";
+        XDG_CONFIG_HOME = "${state}/.config";
         XDG_DATA_HOME = "${state}/.local/share";
         XDG_STATE_HOME = "${state}/.local/state";
         XDG_CACHE_HOME = "${state}/.cache";
+        # Keep Home Manager Git identity/includes despite the separate XDG config.
+        GIT_CONFIG_GLOBAL = "${home}/.config/git/config";
         SSH_AUTH_SOCK = "${home}/.1password/agent.sock";
         SHELL = "${pkgs.bashInteractive}/bin/bash";
         OPENCHAMBER_UI_PASSWORD_FILE = "%d/ui-password";
@@ -48,6 +51,20 @@
       };
       serviceConfig = {
         UMask = "0077";
+        # Hide only the desktop profile's ambient AI configuration. Project-local
+        # .opencode/.agents/.claude content remains usable. Missing paths are OK.
+        InaccessiblePaths = [
+          "-${home}/.config/openchamber"
+          "-${home}/.config/opencode"
+          "-${home}/.opencode"
+          "-${home}/.agents/skills"
+          "-${home}/.claude/skills"
+          "-${home}/.claude/CLAUDE.md"
+          "-${home}/AGENTS.md"
+          "-${home}/CLAUDE.md"
+          "-${home}/opencode.json"
+          "-${home}/opencode.jsonc"
+        ];
         # systemd adopts the existing directory for the new user at startup.
         StateDirectory = "openchamber";
         StateDirectoryMode = "0700";

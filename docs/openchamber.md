@@ -43,6 +43,33 @@ obras). O serviço não sobrescreve o perfil desktop nem exige copiar os bancos
 de dados para a HOME. A configuração editável do OpenCode do servidor também
 permanece nesse diretório, separada da configuração declarativa do Home Manager.
 
+### Separação do perfil desktop
+
+O serviço usa os diretórios XDG próprios de configuração, dados, estado e
+cache em `/var/lib/openchamber`. Seus plugins, agentes, skills, integrações,
+credenciais nativas do OpenCode e sessões permanecem nesse perfil. O
+OpenCode não usa o `~/.config/opencode` do desktop como configuração global.
+O systemd também oculta, somente dentro do serviço, os diretórios desktop
+`~/.config/openchamber` e `~/.config/opencode` (inclusive para evitar a
+importação automática de dados legados), além das fontes globais de
+compatibilidade da HOME real (`.opencode`, `.agents/skills`, `.claude/skills`
+e os arquivos de instruções/configuração no topo da HOME). Caminhos que não
+existem na inicialização são ignorados; reinicie o serviço se forem criados
+depois. As configurações dos próprios projetos continuam
+sendo descobertas normalmente, inclusive `.claude` e `.agents`.
+
+Mantenha as obras em `workspaces` (ou em diretórios de projeto próprios).
+O Git continua usando explicitamente `~/.config/git/config`, gerado pelo
+Home Manager, inclusive os includes condicionais. O SSH usa o agente do
+1Password da HOME real. Não habilite sincronização de conta entre os dois
+perfis se quiser manter as integrações e autenticações independentes.
+Isso separa os perfis, não constitui uma sandbox: `luisb` ainda pode acessar
+a HOME e outros arquivos permitidos ao usuário. Não compartilhe a mesma pasta
+de projeto entre as instâncias se não quiser compartilhar seus arquivos e
+configurações locais. Ferramentas externas que usam a HOME diretamente
+(como CLIs de outros provedores) podem ter autenticação compartilhada;
+a separação cobre os dados nativos do OpenCode e OpenChamber.
+
 Como os agentes podem executar comandos com as permissões de `luisb`, eles
 podem acessar arquivos pessoais e profissionais. Não exponha a interface
 diretamente à internet e não desabilite a autenticação.
@@ -100,8 +127,9 @@ se necessário. Não exponha a porta 3000 no roteador.
 ### Agente SSH do 1Password
 
 O serviço usa `SSH_AUTH_SOCK` apontando para
-`~/.1password/agent.sock` da HOME de `luisb`. O Git e o SSH também leem
-as configurações pessoais. Para testar, com sua sessão gráfica e o 1Password
+`~/.1password/agent.sock` da HOME de `luisb`. O Git usa a configuração pessoal
+do Home Manager, e o SSH usa a configuração pessoal de `luisb`. Para testar,
+com sua sessão gráfica e o 1Password
 em execução, rode:
 
 ```sh
