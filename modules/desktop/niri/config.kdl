@@ -735,7 +735,7 @@ binds {
     Mod+Ctrl+F {
         expand-column-to-available-width
     }
-    Mod+C {
+    Mod+Shift+C {
         center-column
     }
     // Center all fully visible columns on screen.
