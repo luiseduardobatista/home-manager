@@ -95,6 +95,10 @@ python3 install.py
 
 O script é idempotente: detecta a distribuição, instala o Nix (e dependências de sistema, se necessário), e aplica o Home Manager. Opções úteis: `--skip-nix`, `--skip-deps`, `--dry-run`.
 
+## Servidor pessoal OpenChamber
+
+O notebook (`laptop`) também pode executar o OpenChamber como serviço NixOS, sem Docker. Veja [o guia de instalação e recuperação](docs/openchamber.md).
+
 ## Atualização / rebuild
 
 ```bash

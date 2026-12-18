@@ -32,6 +32,8 @@
       url = "github:noctalia-dev/noctalia-shell";
     };
     pi.url = "github:lukasl-dev/pi.nix";
+    # OpenChamber v2.10.2; keep its own nixpkgs/OpenCode pins.
+    openchamber.url = "github:openchamber/openchamber/b9024742d5243a3a9b1229c0fe90b6f94b0511d8";
     zesh = {
       url = "github:roberte777/zesh";
     };

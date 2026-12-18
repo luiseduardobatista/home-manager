@@ -8,6 +8,7 @@
     ./audio.nix
     ./printing.nix
     ./docker.nix
+    ./openchamber.nix
     ./nix.nix
     ./nix-ld.nix
     ./fonts.nix
