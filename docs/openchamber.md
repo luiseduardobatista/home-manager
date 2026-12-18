@@ -21,7 +21,7 @@ Os comandos geram valores no próprio notebook, como root, sem gravá-los na
 Nix Store ou no Git e sem sobrescrever chaves existentes:
 
 ```sh
-sudo install -d -m 0700 /etc/openchamber
+sudo install -d -m 0711 /etc/openchamber
 sudo sh -c 'umask 077; set -C; openssl rand -hex 24 > /etc/openchamber/ui-password'
 sudo sh -c 'umask 077; set -C; openssl rand -hex 32 > /etc/openchamber/plugin-key'
 sudo systemctl start openchamber.service
@@ -30,7 +30,10 @@ curl -I http://127.0.0.1:3000
 ```
 
 Não gere novamente a chave de plugins: ela cifra segredos de extensões existentes.
-O systemd usa `LoadCredential` para entregar ambos os arquivos somente ao serviço.
+O diretório `/etc/openchamber` permite travessia (0711) para que o OpenChamber
+consiga verificar `policy.json`, sem permitir listar seu conteúdo. Os dois
+arquivos de credenciais são privados de root (0600); o systemd usa
+`LoadCredential` para entregar ambos somente ao serviço.
 A senha da UI pode ser consultada com `sudo cat /etc/openchamber/ui-password`.
 
 O serviço roda com o usuário dedicado `openchamber` (sem senha de login nem

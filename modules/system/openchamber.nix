@@ -26,7 +26,11 @@
 
     systemd.tmpfiles.rules = [
       "d ${home}/workspaces 0700 ${user} ${user} -"
-      "d ${secrets} 0700 root root -"
+      # The upstream policy reader must be able to traverse /etc/openchamber.
+      # The credentials themselves remain readable only by root.
+      "d ${secrets} 0711 root root -"
+      "z ${secrets}/ui-password 0600 root root -"
+      "z ${secrets}/plugin-key 0600 root root -"
     ];
 
     systemd.services.openchamber = {
